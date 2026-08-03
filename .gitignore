@@ -1,0 +1,53 @@
+# Keil 默认的输出文件夹
+MDK-ARM/
+Objects/
+Listings/
+Debug/
+Release/
+
+# 调试符号文件
+*.elf
+*.dbg
+
+# 系统缓存
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# 压缩包
+*.zip
+*.rar
+
+# VS Code 工作区
+.vscode/# Keil 编译产生的中间文件
+*.o
+*.d
+*.crf
+*.htm
+*.dep
+*.map
+*.bak
+*.lnp
+*.lst
+*.ini
+*.iex
+*.sct
+*.scvd
+
+# 用户配置文件（强烈建议忽略！）
+*.uvoptx
+*.uvguix.*
+*.uvgui.*
+
+# 编译器生成的可执行/调试文件
+*.axf
+*.hex
+*.bin
+
+# CubeMX 生成的项目配置文件
+.mxproject
+
+# Keil 默认的输出文件夹
+MDK-ARM/
+Objects/
+Listings/
