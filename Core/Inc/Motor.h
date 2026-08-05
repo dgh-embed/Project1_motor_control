@@ -39,6 +39,12 @@ void Motor_Stop(void);
   */
 void Motor_Brake(void);
 
+/**
+  * @brief  获取当前电机速度
+  * @retval 当前速度值 (-MOTOR_PWM_MAX ~ +MOTOR_PWM_MAX)
+  */
+int16_t Motor_GetSpeed(void);
+
 #ifdef __cplusplus
 }
 #endif

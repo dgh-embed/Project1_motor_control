@@ -18,12 +18,16 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "i2c.h"
 #include "tim.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "Motor.h"
+#include "oled.h"
+#include "Encoder.h"
+#include <stdio.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -75,7 +79,6 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
-
   /* USER CODE END Init */
 
   /* Configure the system clock */
@@ -88,16 +91,47 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_TIM3_Init();
+  MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
   Motor_Init();
-  Motor_SetSpeed(100);
-  /* USER CODE END  2 */
+  Encoder_Init();
+  OLED_Init();
+
+  OLED_SetCursor(0, 0);
+  OLED_DisplayString("Motor Control");
+  OLED_SetCursor(0, 2);
+  OLED_DisplayString("Ready! Turn Encoder");
+
+  HAL_Delay(500);
+  OLED_Clear();
+  /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    /* 后续可在此添加：按键调速、串口指令、状态机等业务逻辑 */
+    /* 主循环：实时读取编码器值并刷新 OLED */
+    char buf[20];
+    int16_t pwm = Encoder_GetPWM();
+    sprintf(buf, "Speed: %d", pwm);
+
+    OLED_SetCursor(0, 0);
+    OLED_DisplayString("Motor Control");
+    OLED_SetCursor(0, 2);
+    OLED_DisplayString("            ");  /* 清空该行（12 个空格）*/
+    OLED_SetCursor(0, 2);
+    OLED_DisplayString(buf);
+    OLED_SetCursor(0, 4);
+    OLED_DisplayString("       ");  /* 清空该行（7 个空格覆盖最长字符串）*/
+    OLED_SetCursor(0, 4);
+    if (pwm > 0)
+        OLED_DisplayString("Forward");
+    else if (pwm < 0)
+        OLED_DisplayString("Reverse");
+    else
+        OLED_DisplayString("Stop");
+
+    HAL_Delay(100);  /* 刷新间隔 100ms */
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -167,7 +201,7 @@ void Error_Handler(void)
 /**
   * @brief  Reports the name of the source file and the source line number
   *         where the assert_param error has occurred.
-  * @param  file: pointer to the source file name
+  * @param  file: pointer to the source file name`
   * @param  line: assert_param error line source number
   * @retval None
   */

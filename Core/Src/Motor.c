@@ -7,6 +7,8 @@
 #include "tim.h"
 #include "gpio.h"
 
+int16_t Motor_CurrentSpeed = 0;
+
 /* 设置 IN1/IN2 方向，内部使用 */
 static void Motor_SetDirection(uint8_t in1, uint8_t in2)
 {
@@ -45,6 +47,7 @@ void Motor_SetSpeed(int16_t speed)
         Motor_SetDirection(0, 1);
         __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_3, (uint16_t)(-speed));
     }
+    Motor_CurrentSpeed = speed;
 }
 
 void Motor_Stop(void)
@@ -52,6 +55,7 @@ void Motor_Stop(void)
     /* 占空比归零，方向 IN1=IN2=0 → 输出高阻，电机滑行 */
     __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_3, 0);
     Motor_SetDirection(0, 0);
+    Motor_CurrentSpeed = 0;
 }
 
 void Motor_Brake(void)
@@ -59,4 +63,10 @@ void Motor_Brake(void)
     /* IN1=IN2=1 → 输出短路刹车；同时占空比拉满以加快减速 */
     __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_3, MOTOR_PWM_MAX);
     Motor_SetDirection(1, 1);
+    Motor_CurrentSpeed = 0;
+}
+
+int16_t Motor_GetSpeed(void)
+{
+    return Motor_CurrentSpeed;
 }
